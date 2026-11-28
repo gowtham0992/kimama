@@ -5,13 +5,24 @@ export type Card={view:string;from:string;day:string};
 export type Walker={did?:'try'|'gentle'|'watch';knows?:number;streak?:number;stars?:number;line?:string;view?:string;mark?:number;id:string;name:string;temperament?:'bold'|'shy'|'gentle';stage:'baby'|'child'|'grown';stray?:boolean};
 export type Visitor=Walker&{from:number;until:number};
 /** Today's board: pets by their run of right guesses, the longest first. Pets are named; owners never are. */
-export type BoardRow={name:string;streak:number;mark?:number;temperament?:'bold'|'shy'|'gentle';stage:Walker['stage'];you?:boolean};
+export type BoardRow={name:string;streak:number;mark?:number;temperament?:'bold'|'shy'|'gentle';stage:Walker['stage'];you?:boolean;today?:boolean};
+/** One pet's line on the standing board. Keyed by a stable id that is not its owner; holds nothing about the owner. */
+export type Standing={id:string;name:string;streak:number;lastDay:string;mark?:number;temperament?:'bold'|'shy'|'gentle';stage:Walker['stage']};
+const DAYMS=86400000,dayOfT=(t:number)=>new Date(t).toISOString().slice(0,10);
+/** A streak is alive while it can still be kept: played today, yesterday, or the day before (one missed day is forgiven). */
+export const aliveOn=(lastDay:string,now:number)=>[0,1,2].some(d=>dayOfT(now-d*DAYMS)===lastDay);
+/** The standing board: every pet whose streak is still alive, so it never empties at midnight. Today's players are marked. */
+export function standingBoard(all:Standing[],self:string,now:number,top=5):Board{
+ const today=dayOfT(now),live=all.filter(s=>s.streak>0&&aliveOn(s.lastDay,now));
+ return boardOf(live.map(s=>({id:s.id,name:s.name,streak:s.streak,mark:s.mark,temperament:s.temperament,stage:s.stage,...(s.lastDay===today?{did:'try' as const}:{})})),self,top);
+}
+export const standingId=(ownerKey:string)=>walkerId(ownerKey,'standing');
 export type Board={rows:BoardRow[];rank?:number;of:number;mine?:number};
 /** The top of the board, and where the asking pet stands on it, even when that is below the top. Equal streaks share a place. */
 export function boardOf(roster:Walker[],self:string,top=5):Board{
  const ranked=roster.filter(w=>(w.streak??0)>0).sort((a,b)=>(b.streak??0)-(a.streak??0)||a.name.localeCompare(b.name));
  const i=ranked.findIndex(w=>w.id===self),me=roster.find(w=>w.id===self);
- return{rows:ranked.slice(0,top).map(w=>({name:w.name,streak:w.streak!,mark:w.mark,temperament:w.temperament,stage:w.stage,...(w.id===self?{you:true}:{})})),of:ranked.length,...(i>=0?{rank:ranked.filter(w=>(w.streak??0)>(ranked[i].streak??0)).length+1}:{}),...(me?{mine:me.streak??0}:{})};
+ return{rows:ranked.slice(0,top).map(w=>({name:w.name,streak:w.streak!,mark:w.mark,temperament:w.temperament,stage:w.stage,...(w.id===self?{you:true}:{}),...(w.did?{today:true}:{})})),of:ranked.length,...(i>=0?{rank:ranked.filter(w=>(w.streak??0)>(ranked[i].streak??0)).length+1}:{}),...(me?{mine:me.streak??0}:{})};
 }
 export type StreetView={board?:Board;count:number;visitor:Visitor|null;news:{seen:number;waves:number}|null;cards?:Card[];grown?:number;wall?:Walker[];told?:boolean};
 /** One plant, on every sill, that belongs to the whole street. It grows with every find any pet makes, ever. */

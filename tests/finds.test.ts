@@ -4,7 +4,7 @@ import {offerFor,decideFind,tallyOf,winnerOf,pickView,nextDay,prevDay} from '../
 import {findOn,offerOn,pickOn,picksOn,type FindStore} from '../src/server/finds';
 import {careForPet,newPet,type Pet} from '../src/shared/pet';
 import {recapText} from '../src/shared/recap';
-import {boardOf} from '../src/shared/street';
+import {boardOf,standingBoard,aliveOn} from '../src/shared/street';
 
 const t=Date.UTC(2026,10,25,12),DAY=86400000;
 const memory=():FindStore=>{const kv:Record<string,string>={},h:Record<string,Record<string,string>>={};return{
@@ -70,6 +70,19 @@ describe('the streak board',()=>{
   const top=boardOf(roster,'a');expect(top.rank).toBe(1);expect(top.rows[0]).toMatchObject({name:'Mochi',you:true});
   const none=boardOf(roster,'d');expect(none.rank).toBeUndefined();expect(none.mine).toBe(0);
   for(const r of b.rows)expect(Object.keys(r)).not.toContain('owner');
+ });
+});
+describe('the standing board',()=>{
+ const now=Date.UTC(2026,10,28,1),d=(n:number)=>new Date(now-n*86400000).toISOString().slice(0,10);
+ const s=(id:string,name:string,streak:number,ago:number)=>({id,name,streak,lastDay:d(ago),stage:'child' as const});
+ it('keeps every streak that is still alive, so it does not empty at midnight, and marks who played today',()=>{
+  const all=[s('a','Mochi',4,1),s('b','Pip',2,0),s('c','Udon',6,3),s('d','Azuki',3,2),s('e','Kiwi',0,0),s('me','Dango',1,1)];
+  const b=standingBoard(all,'me',now);
+  // Udon last played three days ago: its streak has lapsed. Kiwi has no streak. Everyone else is alive.
+  expect(b.rows.map(r=>r.name)).toEqual(['Mochi','Azuki','Pip','Dango']);
+  expect(b.rows.find(r=>r.name==='Pip')!.today).toBe(true);expect(b.rows.find(r=>r.name==='Mochi')!.today).toBeUndefined();
+  expect(b.rank).toBe(4);expect(b.rows[3]).toMatchObject({name:'Dango',you:true});
+  expect(aliveOn(d(2),now)).toBe(true);expect(aliveOn(d(3),now)).toBe(false);
  });
 });
 describe('the pet that chose',()=>{

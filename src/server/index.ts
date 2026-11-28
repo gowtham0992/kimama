@@ -8,7 +8,7 @@ import {StateConflict} from './redis-state';
 import {newPet,petView,advancePet,type Pet} from '../shared/pet';
 import {tellLine,dayAt,dailyObject,OBJECTS,an,An} from '../shared/scenes';
 import {telemetry} from '@devvit/analytics/server/reddit';
-import {pickVisitor,walkerId,boardOf,type Walker} from '../shared/street';
+import {pickVisitor,walkerId,standingBoard,standingId,aliveOn,type Walker,type Standing} from '../shared/street';
 import {reviewOf,retortsFor,knowsOf,crowdLine,starText} from '../shared/review';
 import {transitionPet,savePlaydate,settlePet} from './pet-state';
 import {tickAutonomy} from '../shared/autonomy';
@@ -131,10 +131,21 @@ app.all('/api/street',async c=>{
   if(owner){const raw=await redis.get(owner),p:Pet|null=raw?JSON.parse(raw):null;fresh=!!p&&p.hatchedAt!==null&&now-p.hatchedAt<900000;
    if(p&&p.hatchedAt!==null){const view=[...(p.scenes??[]),...(p.sceneAlbum??[])].find(s=>s.kind==='daily'&&dayAt(s.at)===day&&s.view)?.view??p.views?.[p.views.length-1],rv=todayDone(p,day)?reviewOf(advancePet(p,now),now):null,knows=knowsOf(p),did=[...(p.scenes??[]),...(p.sceneAlbum??[])].find(s=>s.kind==='daily'&&dayAt(s.at)===day&&s.choice)?.choice,entry={id:self,owner,...(did?{did}:{}),...(knows!==undefined?{knows}:{}),...((p.reads?.streak??0)>0&&todayDone(p,day)?{streak:p.reads!.streak}:{}),...(view?{view}:{}),...(rv?{stars:rv.stars,line:rv.line}:{}),mark:Math.floor(p.bornAt/7)%6,name:p.name,temperament:p.temperament,stage:petView(p,now).stage as Walker['stage']},next=[...roster.filter(w=>w.id!==self),entry].slice(-40);
     if(JSON.stringify(next)!==JSON.stringify(roster)){roster=next;await redis.set(base+':roster',JSON.stringify(roster),keep);}}}
+  // The standing board: one line per pet, kept across days, so the board does not empty at midnight. Lines whose streak has run out
+  // are removed as they are read; the whole board expires after a month untouched.
+  const SK='picky:standing:v1',sid=owner?standingId(owner):'guest';let standings:Standing[]=[];
+  try{
+   const raw=await redis.hGetAll(SK)??{};standings=Object.values(raw).map(v=>{try{return JSON.parse(v) as Standing;}catch{return null;}}).filter((s):s is Standing=>!!s);
+   if(owner){const rawp=await redis.get(owner),p:Pet|null=rawp?JSON.parse(rawp):null;
+    if(p&&p.hatchedAt!==null&&p.reads?.lastDay){const line:Standing={id:sid,name:p.name,streak:p.reads.streak,lastDay:p.reads.lastDay,mark:Math.floor(p.bornAt/7)%6,temperament:p.temperament,stage:petView(p,now).stage as Walker['stage']},had=standings.find(s=>s.id===sid);
+     if(JSON.stringify(had)!==JSON.stringify(line)){await redis.hSet(SK,{[sid]:JSON.stringify(line)});standings=[...standings.filter(s=>s.id!==sid),line];}}}
+   const dead=standings.filter(s=>!aliveOn(s.lastDay,now)).map(s=>s.id);if(dead.length){await redis.hDel(SK,dead);standings=standings.filter(s=>!dead.includes(s.id));}
+   await redis.expire(SK,30*86400);
+  }catch{console.error('Standing board unavailable');}
   const visitor=pickVisitor(roster.map(({owner:_hidden,...w})=>w),self,now,fresh);
   if(visitor&&!visitor.stray&&owner){const once=`${base}:saw:${self}:${visitor.id}`;if(!await redis.get(once)){await redis.set(once,'1',keep);const k=`${base}:seen:${visitor.id}`;await redis.set(k,String(Number(await redis.get(k)??0)+1),keep);}}
   const[seen,waves]=owner?await Promise.all([redis.get(`${base}:seen:${self}`),redis.get(`${base}:waves:${self}`)]):[null,null];const grown=Number(await redis.get(GROWN)??0);
-  return c.json({count:roster.length,visitor,news:owner?{seen:Number(seen??0),waves:Number(waves??0)}:null,grown,told:!!(context.userId&&await redis.get(`picky:tell:v1:${post}:${day}:${context.userId}`)),wall:roster.filter(w=>w.line&&w.id!==self).slice(-8).map(({owner:_hidden,...w})=>w),board:boardOf(roster,self)});
+  return c.json({count:roster.length,visitor,news:owner?{seen:Number(seen??0),waves:Number(waves??0)}:null,grown,told:!!(context.userId&&await redis.get(`picky:tell:v1:${post}:${day}:${context.userId}`)),wall:roster.filter(w=>w.line&&w.id!==self).slice(-8).map(({owner:_hidden,...w})=>w),board:standingBoard(standings,sid,now)});
  }catch{console.error('Street unavailable');return c.json(empty);}
 });
 // An explicit, optional button on the result card: one comment a day, in words the game wrote.
