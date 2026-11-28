@@ -46,9 +46,12 @@ body{background:#efe9dc;font-family:ui-rounded,"Hiragino Maru Gothic ProN","Aria
 @media (max-height:600px){.device{padding-top:8px;gap:6px}.hardware button{width:48px;height:48px}}
 @media (prefers-reduced-motion:reduce){.matrix{transition:none}.hardware button:active{transform:none}}
 
-/* How to play, on the case: a round ? beside the sound switch. */
-.sound.how b{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;border:1.5px solid currentColor;font:900 9px/1 inherit;letter-spacing:0}
-.sound.how:disabled{opacity:.35;cursor:default}
-.sound.how .word{margin-left:5px}
-/* On a phone the case is narrow: the two buttons keep their icons and lose their words; their names are still read out. */
-@media (max-width:460px){.sound.how .word{display:none}.sound.how{padding:6px 5px}}
+/* The case's three round keys: equal size, equal spacing, icons only. */
+.case-icons{display:flex;align-items:center;gap:8px}
+.key{appearance:none;display:grid;place-items:center;width:30px;height:30px;padding:0;border-radius:50%;border:1.5px solid currentColor;background:none;color:var(--label);cursor:pointer;opacity:.85}
+.key svg{width:15px;height:15px}
+.key:hover{opacity:1}
+.key[aria-pressed="false"]{opacity:.5}
+.key:disabled{opacity:.3;cursor:default}
+.key:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media (max-width:460px){.case-icons{gap:6px}.key{width:28px;height:28px}}
