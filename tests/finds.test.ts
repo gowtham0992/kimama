@@ -4,6 +4,7 @@ import {offerFor,decideFind,tallyOf,winnerOf,pickView,nextDay,prevDay} from '../
 import {findOn,offerOn,pickOn,picksOn,type FindStore} from '../src/server/finds';
 import {careForPet,newPet,type Pet} from '../src/shared/pet';
 import {recapText} from '../src/shared/recap';
+import {boardOf} from '../src/shared/street';
 
 const t=Date.UTC(2026,10,25,12),DAY=86400000;
 const memory=():FindStore=>{const kv:Record<string,string>={},h:Record<string,Record<string,string>>={};return{
@@ -59,6 +60,18 @@ describe('the path home',()=>{
  });
 });
 
+describe('the streak board',()=>{
+ const w=(id:string,name:string,streak?:number)=>({id,name,stage:'child' as const,...(streak!==undefined?{streak}:{})});
+ it('ranks pets by streak, shows the top five, and says where you stand even below them',()=>{
+  const roster=[w('a','Mochi',5),w('b','Pip',1),w('c','Udon',3),w('d','Azuki'),w('e','Kiwi',2),w('f','Nori',4),w('g','Yuzu',2),w('me','Dango',1)];
+  const b=boardOf(roster,'me');
+  expect(b.rows.map(r=>r.name)).toEqual(['Mochi','Nori','Udon','Kiwi','Yuzu']);expect(b.of).toBe(7);expect(b.rank).toBe(6);// level with Pip, who also has 1
+  expect(boardOf(roster,'g').rank).toBe(4);expect(boardOf(roster,'e').rank).toBe(4);expect(b.mine).toBe(1);
+  const top=boardOf(roster,'a');expect(top.rank).toBe(1);expect(top.rows[0]).toMatchObject({name:'Mochi',you:true});
+  const none=boardOf(roster,'d');expect(none.rank).toBeUndefined();expect(none.mine).toBe(0);
+  for(const r of b.rows)expect(Object.keys(r)).not.toContain('owner');
+ });
+});
 describe('the pet that chose',()=>{
  const act=(p:Pet,action:string,now:number,extra={})=>careForPet(p,{action,version:p.version,...extra},now);
  const ready=()=>{let p=careForPet(newPet(t-2000),{action:'hatch',name:'Pip',version:0},t-1000);p=act(p,'explore',t);const s=p.scenes![0];return act(p,'sceneChoose',t+10,{sceneId:s.id,choice:'try'});};

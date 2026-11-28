@@ -35,7 +35,8 @@ function Launch(){
  const status=!mine?'It will review you':!hatched?'It will review you':mine.sleeping?'is asleep':mine.dailyFind.available?'What will it do?':Math.floor(Date.now()/9600)%2?(path?.leader?`${OBJECTS[path.leader].name} leads`.slice(0,21):'Tomorrow: pets choose'):`rates you ${stars}`;
  const crowd=garden&&o?(top?`${garden.total} ${garden.total===1?'pet':'pets'} out today`:'Be the first out today'):'',most=top&&o?`Most: ${o[top]}`:'';
  const run=mine?.reads?.lastDay&&Math.round((Date.parse(new Date(t||Date.now()).toISOString().slice(0,10))-Date.parse(mine.reads.lastDay))/86400000)<=2?mine.reads.streak:0,streak=hatched&&run>0?`Your streak: ${run}`:'';
- const turns=[status,...(crowd?[crowd]:[]),...(most?[most]:[]),...(streak?[streak]:[])],line=turns[Math.floor(Date.now()/3200)%turns.length];
+ const lead=street?.board?.rows[0],board=lead&&lead.streak>1?`Top: ${lead.name} ${lead.streak} ♥`.slice(0,21):'';
+ const turns=[status,...(crowd?[crowd]:[]),...(most?[most]:[]),...(streak?[streak]:[]),...(board?[board]:[])],line=turns[Math.floor(Date.now()/3200)%turns.length];
  // Half the time the card shows what the game is: a pet's verdict on its human. Other players' pets first, else your own.
  const wall=street?.wall??[],other=wall.length?wall[Math.floor(Date.now()/10000)%wall.length]:null;
  const said=SHARED??(other?{name:other.name,shape:(other.temperament??'gentle') as Shape,stage:other.stage,mark:other.mark,stars:other.stars??3,line:other.line??'',who:'on its human'}:hatched&&mine?{name:mine.name,shape:(mine.temperament??'gentle') as Shape,stage:mine.stage as 'baby'|'child'|'grown',mark:markOf(mine.bornAt),stars:mine.review.stars,line:mine.review.line,who:'on you'}:!mine||!hatched?{name:'For example',shape:'bold' as Shape,stage:'child' as const,mark:0,stars:2,line:'You: keep it safe. Me: launch it. Have we met?',who:'on its human'}:null);

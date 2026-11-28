@@ -8,7 +8,7 @@ import {StateConflict} from './redis-state';
 import {newPet,petView,advancePet,type Pet} from '../shared/pet';
 import {tellLine,dayAt,dailyObject,OBJECTS,an,An} from '../shared/scenes';
 import {telemetry} from '@devvit/analytics/server/reddit';
-import {pickVisitor,walkerId,type Walker} from '../shared/street';
+import {pickVisitor,walkerId,boardOf,type Walker} from '../shared/street';
 import {reviewOf,retortsFor,knowsOf,crowdLine,starText} from '../shared/review';
 import {transitionPet,savePlaydate,settlePet} from './pet-state';
 import {tickAutonomy} from '../shared/autonomy';
@@ -134,7 +134,7 @@ app.all('/api/street',async c=>{
   const visitor=pickVisitor(roster.map(({owner:_hidden,...w})=>w),self,now,fresh);
   if(visitor&&!visitor.stray&&owner){const once=`${base}:saw:${self}:${visitor.id}`;if(!await redis.get(once)){await redis.set(once,'1',keep);const k=`${base}:seen:${visitor.id}`;await redis.set(k,String(Number(await redis.get(k)??0)+1),keep);}}
   const[seen,waves]=owner?await Promise.all([redis.get(`${base}:seen:${self}`),redis.get(`${base}:waves:${self}`)]):[null,null];const grown=Number(await redis.get(GROWN)??0);
-  return c.json({count:roster.length,visitor,news:owner?{seen:Number(seen??0),waves:Number(waves??0)}:null,grown,told:!!(context.userId&&await redis.get(`picky:tell:v1:${post}:${day}:${context.userId}`)),wall:roster.filter(w=>w.line&&w.id!==self).slice(-8).map(({owner:_hidden,...w})=>w)});
+  return c.json({count:roster.length,visitor,news:owner?{seen:Number(seen??0),waves:Number(waves??0)}:null,grown,told:!!(context.userId&&await redis.get(`picky:tell:v1:${post}:${day}:${context.userId}`)),wall:roster.filter(w=>w.line&&w.id!==self).slice(-8).map(({owner:_hidden,...w})=>w),board:boardOf(roster,self)});
  }catch{console.error('Street unavailable');return c.json(empty);}
 });
 // An explicit, optional button on the result card: one comment a day, in words the game wrote.
@@ -181,7 +181,7 @@ async function recap(post:string,now:number){
     const pets:RecapPet[]=(JSON.parse(await redis.get(`picky:street:v2:${dayAt(y)}:roster`)??'[]') as RecapPet[]).map(({name,stars,line,knows,temperament,did,streak})=>({name,stars,line,knows,temperament,did,streak})),g=await gardenView(redis,'all',null,y);
     // With nobody out yesterday there are no results, but the day still gets its pinned comment: reviews are posted under it.
     const chosen=await findOn(finds,dayAt(now)).catch(()=>null),by=chosen&&chosen.votes>0?{votes:chosen.votes,total:chosen.total}:undefined;
-    const text=(recapText({object:dailyObject(y),counts:g.counts,total:g.total,pets,today:dailyObject(now),chosen:by})??`**Today: ${an(OBJECTS[dailyObject(now)].name)}${by?`, brought back by ${by.votes===1&&by.total===1?'the only pet that chose':`${by.votes} of ${by.total} pets`}`:''}.** What will yours do, and what will it say about you?`)+'\n\nReviews posted from the game appear as replies to this comment.';
+    const text=(recapText({object:dailyObject(y),counts:g.counts,total:g.total,pets,today:dailyObject(now),chosen:by})??`**Today: ${an(OBJECTS[dailyObject(now)].name)}${by?`, brought back by ${by.votes===1&&by.total===1?'the only pet that chose':`${by.votes} of ${by.total} pets`}`:''}.** What will yours do, and what will it say about you?`)+'\n\n*New here?* Open the post and hatch a pet. Each day it finds something: read its mood and its habit, guess what it will do, and bet your streak. It reviews you out of five. Posted reviews appear as replies to this comment.';
     const made=await reddit.submitComment({id:post as Parameters<typeof reddit.submitComment>[0]['id'],text});
     await redis.set(done,made.id,{expiration:new Date(now+2*86400000)});
     try{await made.distinguish(true);}catch{console.error('Recap not pinned');}

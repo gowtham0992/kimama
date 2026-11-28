@@ -4,7 +4,16 @@
 export type Card={view:string;from:string;day:string};
 export type Walker={did?:'try'|'gentle'|'watch';knows?:number;streak?:number;stars?:number;line?:string;view?:string;mark?:number;id:string;name:string;temperament?:'bold'|'shy'|'gentle';stage:'baby'|'child'|'grown';stray?:boolean};
 export type Visitor=Walker&{from:number;until:number};
-export type StreetView={count:number;visitor:Visitor|null;news:{seen:number;waves:number}|null;cards?:Card[];grown?:number;wall?:Walker[];told?:boolean};
+/** Today's board: pets by their run of right guesses, the longest first. Pets are named; owners never are. */
+export type BoardRow={name:string;streak:number;mark?:number;temperament?:'bold'|'shy'|'gentle';stage:Walker['stage'];you?:boolean};
+export type Board={rows:BoardRow[];rank?:number;of:number;mine?:number};
+/** The top of the board, and where the asking pet stands on it, even when that is below the top. Equal streaks share a place. */
+export function boardOf(roster:Walker[],self:string,top=5):Board{
+ const ranked=roster.filter(w=>(w.streak??0)>0).sort((a,b)=>(b.streak??0)-(a.streak??0)||a.name.localeCompare(b.name));
+ const i=ranked.findIndex(w=>w.id===self),me=roster.find(w=>w.id===self);
+ return{rows:ranked.slice(0,top).map(w=>({name:w.name,streak:w.streak!,mark:w.mark,temperament:w.temperament,stage:w.stage,...(w.id===self?{you:true}:{})})),of:ranked.length,...(i>=0?{rank:ranked.filter(w=>(w.streak??0)>(ranked[i].streak??0)).length+1}:{}),...(me?{mine:me.streak??0}:{})};
+}
+export type StreetView={board?:Board;count:number;visitor:Visitor|null;news:{seen:number;waves:number}|null;cards?:Card[];grown?:number;wall?:Walker[];told?:boolean};
 /** One plant, on every sill, that belongs to the whole street. It grows with every find any pet makes, ever. */
 export const PLANT=[1,4,10,25,60,150];
 export const plantLevel=(finds:number)=>PLANT.filter(n=>finds>=n).length;

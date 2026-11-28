@@ -11,7 +11,7 @@ import { createServer } from 'node:http';
 import { mkdirSync, readFileSync, writeFileSync, renameSync, existsSync } from 'node:fs';
 import { createServer as createViteServer } from 'vite';
 import {newPet,careForPet,petView,meetPets,advancePet,type Pet} from '../shared/pet';
-import {pickVisitor,walkerId,addCard,type Walker,type Card} from '../shared/street';
+import {pickVisitor,walkerId,addCard,boardOf,type Walker,type Card} from '../shared/street';
 import {reviewOf,knowsOf} from '../shared/review';
 import {picksOn,pickOn,knowRecentFinds,type FindStore} from './finds';
 import {isObject} from '../shared/finds';
@@ -84,11 +84,11 @@ app.post('/api/join',c=>c.json({ok:true}));
 app.get('/api/me',c=>c.json({signedIn:true,avatar:null}));
 app.all('/api/street',async c=>{
  const id=getCookie(c,'picky-pocket-session'),now=Date.now(),day=new Date(now).toISOString().slice(0,10),self=id?walkerId(id,day):'guest';
- const roster=Object.entries(pets).filter(([,p])=>p.hatchedAt!==null).slice(-40).map(([k,p])=>{const done=[...(p.scenes??[]),...(p.sceneAlbum??[])].some(s=>s.kind==='daily'&&new Date(s.at).toISOString().slice(0,10)===day&&s.choice),rv=done?reviewOf(p,now):null,knows=knowsOf(p);return{...(knows!==undefined?{knows}:{}),...(rv?{stars:rv.stars,line:rv.line}:{}),id:walkerId(k,day),view:[...(p.scenes??[]),...(p.sceneAlbum??[])].find(s=>s.kind==='daily'&&new Date(s.at).toISOString().slice(0,10)===day&&s.view)?.view??p.views?.[p.views.length-1],name:p.name,temperament:p.temperament,stage:petView(p,now).stage as Walker['stage']};});
+ const roster=Object.entries(pets).filter(([,p])=>p.hatchedAt!==null).slice(-40).map(([k,p])=>{const done=[...(p.scenes??[]),...(p.sceneAlbum??[])].some(s=>s.kind==='daily'&&new Date(s.at).toISOString().slice(0,10)===day&&s.choice),rv=done?reviewOf(p,now):null,knows=knowsOf(p);return{...(knows!==undefined?{knows}:{}),...(rv?{stars:rv.stars,line:rv.line}:{}),...(done&&(p.reads?.streak??0)>0?{streak:p.reads!.streak}:{}),id:walkerId(k,day),view:[...(p.scenes??[]),...(p.sceneAlbum??[])].find(s=>s.kind==='daily'&&new Date(s.at).toISOString().slice(0,10)===day&&s.view)?.view??p.views?.[p.views.length-1],name:p.name,temperament:p.temperament,stage:petView(p,now).stage as Walker['stage']};});
  if(c.req.method==='POST'){const input=await c.req.json();if(id&&roster.some(w=>w.id===input?.id)&&input.id!==self&&!streetOnce.has(`w${self}${input.id}`)){streetOnce.add(`w${self}${input.id}`);streetWaves[input.id]=(streetWaves[input.id]??0)+1;const her=roster.find(w=>w.id===input.id)!,me=roster.find(w=>w.id===self);if(her.view)streetCards[self]=addCard(streetCards[self]??[],{view:her.view,from:her.name,day});if(me?.view)streetCards[her.id]=addCard(streetCards[her.id]??[],{view:me.view,from:me.name,day});}return c.json({ok:true});}
  const mine=id?pets[id]:null,visitor=pickVisitor(roster,self,now,!!mine&&mine.hatchedAt!==null&&now-mine.hatchedAt<900000);
  if(visitor&&!visitor.stray&&!streetOnce.has(`s${self}${visitor.id}`)){streetOnce.add(`s${self}${visitor.id}`);streetSeen[visitor.id]=(streetSeen[visitor.id]??0)+1;}
- return c.json({count:roster.length,visitor,news:id?{seen:streetSeen[self]??0,waves:streetWaves[self]??0}:null,cards:streetCards[self]??[],grown:streetGrown.n,wall:roster.filter(w=>w.line&&w.id!==self).slice(-8)});
+ return c.json({count:roster.length,visitor,news:id?{seen:streetSeen[self]??0,waves:streetWaves[self]??0}:null,cards:streetCards[self]??[],grown:streetGrown.n,wall:roster.filter(w=>w.line&&w.id!==self).slice(-8),board:boardOf(roster,self)});
 });
 // Local play has no thread; accept the request so the result card can be exercised.
 app.post('/api/tell',c=>c.json({ok:true,local:true}));
