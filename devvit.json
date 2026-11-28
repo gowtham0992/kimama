@@ -72,5 +72,8 @@
   },
   "marketingAssets": {
     "icon": "brand/kimama-icon-1024.png"
+  },
+  "dev": {
+    "subreddit": "kimama_pet_dev"
   }
 }

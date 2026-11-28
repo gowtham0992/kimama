@@ -47,6 +47,11 @@ describe('the path home',()=>{
   expect(await offerOn(s,tomorrow)).not.toContain(offer[2]);
   expect(prevDay(tomorrow)).toBe(day);
  });
+ it('lists the longest streaks by pet, and only runs worth listing',()=>{
+  const r=recapText({object:'kite',counts:{try:3,gentle:1,watch:0},total:4,pets:[{name:'Mochi',streak:5},{name:'Pip',streak:1},{name:'Udon',streak:3},{name:'Azuki'}],today:'duck'})!;
+  expect(r).toContain('Longest streaks: **Mochi** 5 · **Udon** 3');expect(r).not.toContain('Pip');
+  expect(recapText({object:'kite',counts:{try:1,gentle:0,watch:0},total:1,pets:[{name:'Pip',streak:1}],today:'duck'})).not.toContain('Longest');
+ });
  it('names the vote in the pinned results',()=>{
   const r=recapText({object:'kite',counts:{try:2,gentle:1,watch:0},total:3,pets:[],today:'duck',chosen:{votes:5,total:8}})!;
   expect(r).toContain('Today: a rubber duck, brought back by 5 of 8 pets.');

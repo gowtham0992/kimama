@@ -164,7 +164,7 @@ daily post, and nothing needs configuring.
   a spoken description for screen readers.
 - **Nothing is generated while the game runs.** Every sentence, answer and
   review line is fixed in the source.
-- **79 tests** cover the read, the wording of the answers, the streak and the
+- **80 tests** cover the read, the wording of the answers, the streak and the
   bet, the review rules, line lengths, the daily results and the vote for
   tomorrow, including the day change.
 

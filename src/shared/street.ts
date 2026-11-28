@@ -2,7 +2,7 @@
 // being a neighbour is automatic. Only a pet's name, shape and age travel, never who owns it.
 /** A postcard: the view another pet saw on its way home, left at your window when the two of you wave. */
 export type Card={view:string;from:string;day:string};
-export type Walker={did?:'try'|'gentle'|'watch';knows?:number;stars?:number;line?:string;view?:string;mark?:number;id:string;name:string;temperament?:'bold'|'shy'|'gentle';stage:'baby'|'child'|'grown';stray?:boolean};
+export type Walker={did?:'try'|'gentle'|'watch';knows?:number;streak?:number;stars?:number;line?:string;view?:string;mark?:number;id:string;name:string;temperament?:'bold'|'shy'|'gentle';stage:'baby'|'child'|'grown';stray?:boolean};
 export type Visitor=Walker&{from:number;until:number};
 export type StreetView={count:number;visitor:Visitor|null;news:{seen:number;waves:number}|null;cards?:Card[];grown?:number;wall?:Walker[];told?:boolean};
 /** One plant, on every sill, that belongs to the whole street. It grows with every find any pet makes, ever. */
