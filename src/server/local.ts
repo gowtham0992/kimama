@@ -81,6 +81,7 @@ const streetGrown={n:0},streetCards:Record<string,Card[]>={},streetSeen:Record<s
 const callsOn=new Set<string>();
 app.all('/api/calls',async c=>{const id=getCookie(c,'picky-pocket-session')??'guest';if(c.req.method==='POST'){const input=await c.req.json();if(input?.on)callsOn.add(id);else callsOn.delete(id);}/* Alerts are switched off in the installed game; the local server says the same, so the two look alike. */return c.json({on:callsOn.has(id),available:false});});
 app.post('/api/join',c=>c.json({ok:true}));
+app.get('/api/today',c=>c.json({today:new Date().toISOString().slice(0,10),postDay:null,old:false,object:'',url:null}));
 app.get('/api/me',c=>c.json({signedIn:true,avatar:null}));
 app.all('/api/street',async c=>{
  const id=getCookie(c,'picky-pocket-session'),now=Date.now(),day=new Date(now).toISOString().slice(0,10),self=id?walkerId(id,day):'guest';

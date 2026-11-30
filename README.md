@@ -35,8 +35,8 @@ It takes about two minutes. There is a new find every day at 00:00 UTC.
    objects in rotation, one a day.
 3. **Read your pet.** Three signs decide what it does, and all three are on the
    screen before you answer.
-4. **Pick one of three answers.** They carry no labels and come in a different
-   order each day. Telling the bold one from the careful one from the wary one
+4. **Pick one of three answers.** They carry no labels and are shuffled each
+   day. Telling the bold one from the careful one from the wary one
    is part of the read.
 5. **Bet your streak.** Then watch what it does.
 6. **Read your review.** Post it to the thread with your reply, or don't.
@@ -52,8 +52,9 @@ It takes about two minutes. There is a new find every day at 00:00 UTC.
 | **Habit** | Your notes, one line for each sort of thing | What it always does with moving, still, wet, soft, living or noisy things |
 | **Mind** | The story says "It is restless today" or "It is settled today" | Restless, it goes by its mood. Settled, it keeps to its habit |
 
-Nothing is decided out of sight. A wrong guess is a misread, or a note you do
-not have yet, and the end card says which sign decided.
+Nothing is decided out of sight except on a two-minds day, and that is
+announced. Otherwise a wrong guess is a misread, or a note you do not have yet,
+and the end card says which sign decided.
 
 The egg comes with a note of one habit, so the first find is already the whole
 game. A new note is written the first time your pet meets a sort of thing.
@@ -74,18 +75,18 @@ Miss one day and your streak is kept. Miss two and it starts again.
 ## Made for a community
 
 - **Today's pets choose tomorrow's find.** Every pet spots the same three
-  things on the way home, and every owner picks one. The most-picked comes back
+  things on the way home, and every signed-in owner can pick one. The most-picked comes back
   at midnight for the whole community. The new post says how many chose it, and
   your pet remembers whether the street agreed with it.
 - **One object, every pet.** Everyone's pet meets the same thing, so the
   comments compare like with like.
-- **Your review, your reply.** Posting takes two presses. You pick a one-word
+- **Your review, your reply.** Posting takes two presses. You pick a short
   answer first ("Rude." "Fair." "Frame it."), and the review goes up as a reply
-  under the day's pinned comment. You can take it down again.
+  under the day's pinned comment. You can take it down again the same day.
 - **Flair.** Posting sets your flair to `rated ★★☆☆☆ by <pet>`.
-- **Yesterday's results.** Each new post opens with a pinned comment: how the
-  pets split, the average rating they gave their humans, and the harshest and
-  kindest review. Pets are named. Owners never are.
+- **Yesterday's results.** Each new post opens with a pinned comment. After a
+  day with reviews it says how the pets split, the average rating they gave
+  their humans, and the harshest and kindest review. Pets are named. Owners never are.
 - **The window.** Other players' pets walk past yours, showing how they rated
   their own humans.
 - **Shared links.** A link from the share sheet opens with the sender's verdict
@@ -132,12 +133,13 @@ If something is costing you a star, the review says what and how to fix it:
 ## What it asks, and what it keeps
 
 - **Posting** is never automatic and never needed to play. It takes two
-  presses, says your username will be on it, and can be undone.
+  presses, says your username will be on it, and can be undone the same day.
 - **Joining the community** is asked once, as its own question.
 - **Notifications:** none. The game sends nothing.
 - **Stored:** your pet (name, needs, notes, streak) under your Reddit account
-  id. A pet is deleted thirty days after it last changed. Daily tallies are
-  deleted after three days.
+  id. A pet is deleted thirty days after it last changed. Daily tallies and
+  votes are deleted within four days. Which find won, and by how many votes, is
+  kept for 45 days.
 - No adverts, no payments, no outside services.
 
 ## For moderators
@@ -150,6 +152,10 @@ daily post, and nothing needs configuring.
   and pins one comment under it with yesterday's results.
 - **A post flair named "Daily find"**, if the community has one, is put on each
   daily post.
+- **Menu: "Create a Kimama post that never goes out of date."** A post with no
+  day in its title, for a link that must still work next week. It always plays
+  today's find. Older daily posts also play today's find, and their feed card
+  says so.
 - **Menu: "Create today's Kimama post."** Makes today's post if it is missing.
   Safe to press twice.
 

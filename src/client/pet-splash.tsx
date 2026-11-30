@@ -7,7 +7,7 @@ import type {GardenView} from '../shared/garden';
 import {OBJECTS,knowFinds} from '../shared/scenes';
 import type {PickView} from '../shared/finds';
 import {MAKER} from '../shared/launch';
-import {gardenApi,petApi,pickApi,streetApi,type View} from './net';
+import {gardenApi,petApi,pickApi,streetApi,todayApi,type View} from './net';
 import type {StreetView} from '../shared/street';
 import {Lcd,Txt,Creature,Stars,wrap,markOf,INK,type Shape} from './px';
 import {Egg,Room} from './stage';
@@ -21,12 +21,12 @@ function sharedVerdict(){try{const raw=getShareData();if(!raw)return null;const 
   return{name:x.n as string,shape:x.t as Shape,stage:x.g as 'baby'|'child'|'grown',mark:x.m as number,stars:x.s as number,line,who:'sent to you'};}catch{return null;}}
 const SHARED=sharedVerdict();
 function Launch(){
- const[street,setStreet]=useState<StreetView|null>(null),[garden,setGarden]=useState<GardenView|null>(null),[mine,setMine]=useState<View|null>(null),[,tick]=useState(0),clock=useRef({server:0,local:0}),[path,setPath]=useState<PickView|null>(null);
+ const[street,setStreet]=useState<StreetView|null>(null),[garden,setGarden]=useState<GardenView|null>(null),[mine,setMine]=useState<View|null>(null),[,tick]=useState(0),clock=useRef({server:0,local:0}),[path,setPath]=useState<PickView|null>(null),[old,setOld]=useState(false);
  useEffect(()=>{let alive=true;
   const pet=()=>petApi().then(p=>{if(alive){clock.current={server:p.serverTime,local:Date.now()};knowFinds({[p.dailyFind.day]:p.dailyFind.object});setMine(p);}}).catch(()=>{}),yard=()=>gardenApi().then(g=>{if(alive)setGarden(g);}).catch(()=>{});
   const road=()=>streetApi().then(v=>{if(alive)setStreet(v);}).catch(()=>{});
   const walk=()=>pickApi().then(v=>{if(alive)setPath(v);}).catch(()=>{});
-  void pet();void yard();void road();void walk();
+  void pet();void yard();void road();void walk();todayApi().then(d=>{if(alive)setOld(d.old);}).catch(()=>{});
   const a=setInterval(()=>{if(!document.hidden){void yard();void road();void walk();}},20000),b=setInterval(()=>{if(!document.hidden)void pet();},5000),c=setInterval(()=>{if(!document.hidden)tick(v=>v+1);},matchMedia('(prefers-reduced-motion: reduce)').matches?500:125);
   return()=>{alive=false;clearInterval(a);clearInterval(b);clearInterval(c);};},[]);
  const t=clock.current.server+Date.now()-clock.current.local,o=garden?OBJECTS[garden.object]:null,keys=['try','gentle','watch'] as const;
@@ -36,7 +36,7 @@ function Launch(){
  const crowd=garden&&o?(top?`${garden.total} ${garden.total===1?'pet':'pets'} out today`:'Be the first out today'):'',most=top&&o?`Most: ${o[top]}`:'';
  const run=mine?.reads?.lastDay&&Math.round((Date.parse(new Date(t||Date.now()).toISOString().slice(0,10))-Date.parse(mine.reads.lastDay))/86400000)<=2?mine.reads.streak:0,streak=hatched&&run>0?`Your streak: ${run}`:'';
  const lead=street?.board?.rows[0],board=lead&&lead.streak>1?`Top: ${lead.name} ${lead.streak} ♥`.slice(0,21):'';
- const turns=[status,...(crowd?[crowd]:[]),...(most?[most]:[]),...(streak?[streak]:[]),...(board?[board]:[])],line=turns[Math.floor(Date.now()/3200)%turns.length];
+ const turns=[status,...(crowd?[crowd]:[]),...(most?[most]:[]),...(streak?[streak]:[]),...(board?[board]:[])],line=old?(Math.floor(Date.now()/3200)%2?'An older day\'s post':'Plays today\'s find'):turns[Math.floor(Date.now()/3200)%turns.length];
  // Half the time the card shows what the game is: a pet's verdict on its human. Other players' pets first, else your own.
  const wall=street?.wall??[],other=wall.length?wall[Math.floor(Date.now()/10000)%wall.length]:null;
  const said=SHARED??(other?{name:other.name,shape:(other.temperament??'gentle') as Shape,stage:other.stage,mark:other.mark,stars:other.stars??3,line:other.line??'',who:'on its human'}:hatched&&mine?{name:mine.name,shape:(mine.temperament??'gentle') as Shape,stage:mine.stage as 'baby'|'child'|'grown',mark:markOf(mine.bornAt),stars:mine.review.stars,line:mine.review.line,who:'on you'}:!mine||!hatched?{name:'For example',shape:'bold' as Shape,stage:'child' as const,mark:0,stars:2,line:'You: keep it safe. Me: launch it. Have we met?',who:'on its human'}:null);

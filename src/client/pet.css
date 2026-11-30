@@ -43,7 +43,7 @@ body{background:#efe9dc;font-family:ui-rounded,"Hiragino Maru Gothic ProN","Aria
 @media (max-width:460px) and (min-aspect-ratio:1/1){.launch-side p{display:none}.launch-side{width:84px}}
 /* On a phone the feed gives a tall card: the screen takes the width and the controls sit beneath it, as on the device. */
 @media (max-aspect-ratio:1/1){.pet-launch{flex-direction:column;gap:12px}.pet-launch .bezel{height:auto;width:min(calc(100vw - 24px),calc(100vh - 112px),440px)}.pet-launch .matrix{width:100%;height:auto}.launch-side{width:min(calc(100vw - 48px),392px);display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left}.launch-side .about{justify-items:start;gap:2px;flex:1}.launch-side p{display:block;font-size:10px}.launch-side small{font-size:9px}.launch-side .brand br{display:none}.launch-side .brand{font-size:13px}.launch-side .go{text-align:right}.launch-side .speaker{display:none}}
-@media (max-height:600px){.device{padding-top:8px;gap:6px}.hardware button{width:48px;height:48px}}
+@media (max-height:600px){.device{padding-top:8px;gap:6px;width:min(100%,348px,calc(100dvh - 140px));min-width:220px}.hardware button{width:44px;height:44px}.hardware span{font-size:9px;letter-spacing:.08em;white-space:nowrap}}
 @media (prefers-reduced-motion:reduce){.matrix{transition:none}.hardware button:active{transform:none}}
 
 /* The case's three round keys: equal size, equal spacing, icons only. */

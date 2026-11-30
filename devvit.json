@@ -44,6 +44,12 @@
         "endpoint": "/internal/pet-post"
       },
       {
+        "label": "Create a Kimama post that never goes out of date",
+        "location": "subreddit",
+        "forUserType": "moderator",
+        "endpoint": "/internal/evergreen-post"
+      },
+      {
         "label": "Kimama: send a test call to me",
         "location": "subreddit",
         "forUserType": "moderator",

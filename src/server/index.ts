@@ -281,6 +281,21 @@ app.post('/internal/test-call',async c=>{
   }catch(e){console.error('Test call failed');return c.json({showToast:`Test call failed: ${e instanceof Error?e.message:'unknown'}`.slice(0,120)});}
 });
 app.post('/internal/nudge',async c=>{try{return c.json({sent:await ring()});}catch{console.error('Nudge failed');return c.json({sent:0});}});
+// Which day this post belongs to. Every post plays today's find, so an old daily post says so instead of
+// letting its title promise yesterday's thing. A "play any day" post has no day and is never old.
+app.get('/api/today',async c=>{
+  const now=Date.now(),today=dayAt(now),data=context.postData as {day?:unknown}|undefined,postDay=typeof data?.day==='string'?data.day:null;
+  let url:string|null=null;try{const id=await redis.get(`picky:pet-post:day:v1:${today}`);if(id)url=`https://www.reddit.com/comments/${id.replace(/^t3_/,'')}`;}catch{/* no link, still playable */}
+  return c.json({today,postDay,old:!!postDay&&postDay!==today,object:dailyObject(now),url});
+});
+// A post that never goes out of date: for the community's sidebar, a welcome post, or a link that has to work next week.
+app.post('/internal/evergreen-post',async c=>{
+  try{if(!context.subredditName)throw new Error('Missing subreddit context');
+    const post=await reddit.submitCustomPost({subredditName:context.subredditName,title:'Kimama: a little pet that reviews you. Today’s find is always here.',entry:'petSplash',postData:{mode:'pet',evergreen:true}});
+    await redis.set('picky:evergreen-post:v1',post.id);
+    return c.json({navigateTo:`https://www.reddit.com/comments/${post.id.replace(/^t3_/,'')}`});}
+  catch{console.error('Evergreen post failed');return c.json({showToast:'Could not create the post. Please retry.'},500);}
+});
 app.post('/internal/pet-post',async c=>{
   try{const id=await petPost();
     // The badge is a dot on Reddit's games drawer. Its audience is undocumented, and returning dots were a named complaint among people who do not play.
