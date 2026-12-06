@@ -125,11 +125,11 @@ function Pocket(){
  const told2=useRef(false);
  useEffect(()=>{if(told2.current||!pet||pet.stage==='egg'||!street?.news||street.news.seen<1||screen!=='room'||pet.scenes?.length||pet.dailyFind.available)return;told2.current=true;const n=street.news;setErrPage(0);setError(`${pet.name} has been out. It looked in ${n.seen} ${n.seen===1?'window':'windows'} today${n.waves?`, and ${n.waves} waved back`:''}.`);},[street,pet]);
  // Today's find is the front door: offered once per visit, as soon as the pet is free.
- const offered=useRef(false);
+ const offered=useRef(false),howShown=useRef(false),howAt=useRef(0);
  useEffect(()=>{if(!pet||offered.current||pet.stage==='egg'||pet.sleeping||pet.scenes?.length||pet.visitNotice||!pet.dailyFind.available||screen!=='room')return;const first=(pet.reads?.total??0)<1&&pet.ageHours<.05;if(pet.reaction&&now()-pet.reaction.at<(first?3000:4000))return;if(first&&lock.current)return;
   // A first-timer is told how a day goes, once, before the first find. A real player asked for exactly this.
-  let told=true;try{told=!!localStorage.getItem('picky-how');}catch{/* private mode: skip the card */}
-  if(first&&!told){try{localStorage.setItem('picky-how','1');}catch{/* fine */}setScreen('how');return;}
+  // Shown to every brand-new pet, once per visit. Browsers that block storage inside Reddit's frame used to skip it.
+  if(first&&!howShown.current){howShown.current=true;howAt.current=Date.now();setScreen('how');return;}
   offered.current=true;if(first)void care('explore');else setScreen('today');},[pet,Math.floor(Date.now()/500)]);
  const msLeft=86400000-(now()%86400000),untilNext=`${Math.floor(msLeft/3600000)}h ${Math.floor(msLeft%3600000/60000)}m`;
  const today=new Date(now()).toISOString().slice(0,10),told=toldDay===today||!!street?.told,canTell=!!pet&&!pet.dailyFind.available&&!told&&signedIn;
@@ -211,7 +211,7 @@ function Pocket(){
   if(screen==='card'){sfx('back');setPost(null);setScreen('room');return;}
   if(unpost){setUnpost(false);sfx('back');return;}
   if(screen==='ask'){setScreen('room');void setCalling(true);return;}
-  if(screen==='how'){sfx('ok');const back=howFrom.current;howFrom.current=null;setScreen(back??(pet.dailyFind.available&&(pet.reads?.total??0)>0?'today':'room'));return;}
+  if(screen==='how'){if(Date.now()-howAt.current<1500)return;sfx('ok');const back=howFrom.current;howFrom.current=null;setScreen(back??(pet.dailyFind.available&&(pet.reads?.total??0)>0?'today':'room'));return;}
   if(screen==='join'){setScreen('room');void join();return;}
   if(scene){sfx('tick');if(guessing){if(bet){setBet(false);void care('sceneChoose',{sceneId:scene.id,guess:ord[guess],sure:true});}else setGuess((guess+1)%3);}else if(ending&&onPath)setPathSel((pathSel+1)%3);else if(ending)leaveScene();else advance();return;}
   // On the egg, the left button goes to the name before and the right button to the name after, as the arrows on screen point.
@@ -259,7 +259,7 @@ function Pocket(){
  const fxLocal:Fx|null=local&&Date.now()-local.at<7000?{kind:local.kind,elapsed:Date.now()-local.at}:null;
  const fx=fxServer&&fxLocal?(local!.at>clock.current.local-(t-pet!.reaction!.at)?fxLocal:fxServer):fxServer??fxLocal;
  const shape=(pet?.temperament??'gentle') as Shape,mark=markOf(pet?.bornAt),blinkOn=Math.floor(Date.now()/500)%2===0;
- const labels=booting||fresh?['','','']:error?['OK','','']:sure?['REPLY','POST','NO']:unpost?['KEEP','REMOVE','KEEP']:screen==='game'&&game&&game.round>=5?['','','HOME']:scene?(guessing?(bet?['SURE','BACK','HUNCH']:[guess<0?'CHOOSE':'NEXT',guess<0?'':'PICK','BACK']):ending?(onView?['NEXT','','']:onPath?['NEXT','BRING','SKIP']:['HOME',onCard&&!signedIn?'SIGN IN':onCard&&canTell?'POST':'',onCard?'SHARE':'']):['NEXT','','SKIP']):!pet||pet.stage==='egg'?['◀ NAME','HATCH','NAME ▶']:screen==='room'?(pet.visitNotice?['OK','','']:[pet.sleeping?'WAKE':messy?'CLEAN':canWave?'WAVE':answerable?'YES':'PET',pet.sleeping?'':answerable&&!messy?'NO':'CALL','MENU']):screen==='game'?['LEFT','RIGHT','QUIT']:screen==='card'?['OK','OK','OK']:screen==='how'?['','GOT IT','']:screen==='ask'?['YES','','NO']:screen==='join'?['JOIN','','NO']:screen==='today'?['GO','HOW?','LATER']:screen==='review'?['HOME',!signedIn?'SIGN IN':canTell?'POST':told?'UNPOST':'','']:screen==='check'?['REVIEW','NAME','BACK']:screen==='album'?['NEXT',memories[sel-3-nv]?.scene?'PLAY':sel>0?'PREV':'','BACK']:['NEXT','OK','BACK'];
+ const labels=booting||fresh?['','','']:error?['OK','','']:sure?['REPLY','POST','NO']:unpost?['KEEP','REMOVE','KEEP']:screen==='game'&&game&&game.round>=5?['','','HOME']:scene?(guessing?(bet?['SURE','BACK','HUNCH']:[guess<0?'CHOOSE':'NEXT',guess<0?'':'PICK','BACK']):ending?(onView?['NEXT','','']:onPath?['NEXT','BRING','SKIP']:['HOME',onCard&&!signedIn?'SIGN IN':onCard&&canTell?'POST':'',onCard?'SHARE':'']):['NEXT','','SKIP']):!pet||pet.stage==='egg'?['◀ NAME','HATCH','NAME ▶']:screen==='room'?(pet.visitNotice?['OK','','']:[pet.sleeping?'WAKE':messy?'CLEAN':canWave?'WAVE':answerable?'YES':'PET',pet.sleeping?'':answerable&&!messy?'NO':'CALL','MENU']):screen==='game'?['LEFT','RIGHT','QUIT']:screen==='card'?['OK','OK','OK']:screen==='how'?['',Date.now()-howAt.current<1500?'':'GOT IT','']:screen==='ask'?['YES','','NO']:screen==='join'?['JOIN','','NO']:screen==='today'?['GO','HOW?','LATER']:screen==='review'?['HOME',!signedIn?'SIGN IN':canTell?'POST':told?'UNPOST':'','']:screen==='check'?['REVIEW','NAME','BACK']:screen==='album'?['NEXT',memories[sel-3-nv]?.scene?'PLAY':sel>0?'PREV':'','BACK']:['NEXT','OK','BACK'];
  const iconRow=()=>ICONS.map((ic,i)=>{const n=i,on=screen==='menu'&&sel===n,hint=ic.id==='find'&&pet?.dailyFind.available&&!pet.sleeping&&screen==='room'&&blinkOn;
   return <g key={ic.id}><Bits rows={ic.art} x={10+i*32} y={1} opacity={on||hint?1:screen==='menu'?.45:.22}/>{on&&<path d={`M${7+i*32} 13h17v1h-17z`} fill={INK}/>}</g>;});
  const age=pet?`Day ${Math.floor(pet.ageHours/24)+1}`:'';
@@ -275,7 +275,7 @@ function Pocket(){
  else if(scene){
   const o=OBJECTS[scene.object],pair=scene.actors.length===2,mine=scene.actors[scene.you??0]?.name??pet.name;
   // What to weigh, said in turn: the question, the mood, the notes, and what today's care has done.
-  const cm=careMood(pet,scene.at),md=scene.mind,first=!pet.reads?.total&&(md==='restless'||md==='settled'),heads=first?[md==='restless'?'Restless: read mood':'Settled: read habit','The ◀ line decides',`What will ${mine} do?`]:[`What will ${mine} do?`,...(md==='restless'?['Restless: by mood']:md==='settled'?['Settled: by habit',...(noteOf(KIND[scene.object])?[]:['No note yet: hunch?'])]:md==='torn'?['In two minds today','Mood or habit?']:[]),...(cm>0?['Fussed over: braver']:cm<0?['Told off: wary']:[])];
+  const cm=careMood(pet,scene.at),md=scene.mind,first=!pet.reads?.total&&(md==='restless'||md==='settled'),agree=!!scene.tell&&scene.tell===noteOf(KIND[scene.object]),heads=first?(agree?['Mood and habit agree','Both ◀ say the same',`What will ${mine} do?`]:[md==='restless'?'Restless: read mood':'Settled: read habit','The ◀ line decides',`What will ${mine} do?`]):[`What will ${mine} do?`,...(md==='restless'?['Restless: by mood']:md==='settled'?['Settled: by habit',...(noteOf(KIND[scene.object])?[]:['No note yet: hunch?'])]:md==='torn'?['In two minds today','Mood or habit?']:[]),...(cm>0?['Fussed over: braver']:cm<0?['Told off: wary']:[])];
   // The streak as it stands today: one missed day is forgiven, two start it again.
   const gapDays=pet.reads?.lastDay?Math.round((Date.parse(new Date(t).toISOString().slice(0,10))-Date.parse(pet.reads.lastDay))/86400000):99,run=gapDays<=2?pet.reads?.streak??0:0;
   const r=pet.review,quote=wrap(r.line,19).slice(0,4),e=Date.now(),keys=['try','gentle','watch'] as const,most=Math.max(1,...keys.map(k=>garden?.counts[k]??0)),sinceEnd=e-(scene.view?endAt.current:beatAt.current);
@@ -320,7 +320,7 @@ function Pocket(){
    {!guessing&&!ending&&!replay&&beat===1&&scene.kind==='daily'&&!!scene.guess&&(()=>{const w=Date.now()-beatAt.current,to=scene.streak??0,was=scene.was??to,k=Math.min(1,Math.max(0,(w-1500)/600));
     return <><Txt s={w<1000?`${scene.sure?'Sure':'Hunch'}...`:w<1500?`${scene.sure?'Sure':'Hunch'}${scene.guessed?': right':': wrong'}`:scene.guessed?'Right ♥':'Wrong'} x={4} y={15}/>{w>=1500&&<Txt s={`streak ${Math.round(was+(to-was)*k)}`} x={124} y={15} align="right" opacity={k<1&&Math.floor(w/90)%2?.5:1}/>}</>;})()}
    {/* Both clues stay on the glass, in the same words, so they can be set side by side: what it feels like doing now, and what it usually does with this sort. */}
-   {guessing&&!bet&&<><Txt s={`Mood: ${scene.tell?NOTE_SHORT[scene.tell]:'...'}`} x={4} y={15} opacity={md==='settled'?.55:.9}/><Txt s={`Habit: ${noteOf(KIND[scene.object])?NOTE_SHORT[noteOf(KIND[scene.object])!]:'no note yet'}`} x={4} y={24} opacity={md==='restless'?.55:.9}/>{first&&Math.floor(Date.now()/450)%2===0&&<Txt s="◀" x={124} y={md==='restless'?15:24} align="right"/>}</>}
+   {guessing&&!bet&&<><Txt s={`Mood: ${scene.tell?NOTE_SHORT[scene.tell]:'...'}`} x={4} y={15} opacity={md==='settled'?.55:.9}/><Txt s={`Habit: ${noteOf(KIND[scene.object])?NOTE_SHORT[noteOf(KIND[scene.object])!]:'no note yet'}`} x={4} y={24} opacity={md==='restless'?.55:.9}/>{first&&Math.floor(Date.now()/450)%2===0&&(agree?[15,24]:[md==='restless'?15:24]).map(y=><Txt key={y} s="◀" x={124} y={y} align="right"/>)}</>}
    {guessing&&bet?<Box lines={[`Your streak: ${run}`,'A sure: +2 or bust','C hunch: +1, safe']}/>:guessing?<Box lines={ord.map((k,i)=>((guess===i?'▶':' ')+' '+o[k]).slice(0,19))}/>:ending?<Box lines={wrap(scene.effect??'',19)}/>:<Box lines={pages[page]??[]} shown={typed} more={pageDone&&blinkOn}/>}
   </>;
  }else if(pet.stage==='egg')body=<><Egg now={Date.now()}/><Txt s={`◀ ${NAMES[nameIdx]} ▶`} x={64} y={30} align="center"/><Txt s="Someone is inside" x={64} y={16} align="center" opacity={.8}/><Txt s="B: hatch" x={64} y={104} align="center"/><Txt s="A or C: other name" x={64} y={115} align="center" opacity={.7}/></>;

@@ -29,10 +29,10 @@ body{background:#efe9dc;font-family:ui-rounded,"Hiragino Maru Gothic ProN","Aria
 .speaker i{width:4px;height:16px;border-radius:2px;background:#00000030;box-shadow:inset 0 1px 0 #0003}
 .pet-launch{height:100%;display:flex;align-items:center;justify-content:center;gap:14px;padding:10px;cursor:pointer;user-select:none;background:linear-gradient(160deg,var(--shell-light),var(--shell) 45%,var(--shell-dark));box-shadow:inset 0 3px 0 #ffffff55,inset 0 -8px 0 #00000022}
 .pet-launch .bezel{height:min(94%,440px,calc(100vw - 136px));aspect-ratio:1;padding:10px 10px 16px;border-radius:14px 14px 28px 14px}
-.launch-side{width:104px;display:grid;justify-items:center;gap:9px;color:var(--label);text-align:center}
+.launch-side{width:104px;min-width:0;overflow:hidden;display:grid;justify-items:center;gap:9px;color:var(--label);text-align:center}
 .launch-side .brand{font-size:12px;line-height:1.5}
 .launch-side .about{display:grid;justify-items:center;gap:5px}
-.launch-side small{font:600 8.5px/1.2 inherit;letter-spacing:.02em;opacity:.65;white-space:nowrap}
+.launch-side small{font:600 8.5px/1.2 inherit;letter-spacing:.02em;opacity:.65;overflow-wrap:anywhere;max-width:100%}
 .launch-side p{margin:0;font:600 11px/1.35 inherit;opacity:.8}
 .launch-side .go{font:800 11px/1 inherit;letter-spacing:.2em;text-transform:uppercase}
 .launch-side .speaker{margin:2px 0 0;width:auto;transform:rotate(-20deg)}
